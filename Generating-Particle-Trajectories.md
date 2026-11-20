@@ -25,15 +25,20 @@ python3 tools/particle_simulator/app.py
 
 ### Step 1: Velocity field
 
+![Step 1: a loaded velocity field, coloured by flow speed](images/particles_1_field.png)
+
 Choose a field from the list and press **Load**.
 
 - **Seconds between snapshots** is filled in automatically (from the flow generator's settings,
   or from `Velocity2d.pvd`). Change it only if you know the field was saved at another interval.
 - The slider under **Show the field at time** colours the map by flow speed at any time.
-- The tool checks the **spin-up**: the flow starts from rest, and the panel reports when the mean
-  speed reaches 95% of its later level. Particles are started after that time by default.
+- The tool checks the **spin-up**: the flow starts from rest, and the panel reports when the
+  domain-mean speed has settled, i.e. stays within a band around its level over the last 30 % of the
+  field (never before the boundary ramp-up ends). Particles are started after that time by default.
 
 ### Step 2: Spawn edge
+
+![Step 2: the inflow edge selected](images/particles_2_edges.png)
 
 The boundary is split into edges at corners and where the flow through it changes:
 
@@ -48,6 +53,8 @@ to choose it instead; Shift-click adds or removes edges. The list shows each edg
 mean speed of water flowing in through it.
 
 ### Step 3: Release & settings
+
+![Step 3: release settings; the black dots show one release](images/particles_3_settings.png)
 
 | Setting | Default | Meaning |
 |---|---|---|
@@ -71,6 +78,8 @@ Set the **Output CSV** path. The default is
 
 ### Step 4: Run & view
 
+![Particle playback](images/particles_run.gif)
+
 Press **Run**. Particles appear live while the CSV is written; **Stop** ends the run early and
 keeps what was written.
 
@@ -80,6 +89,15 @@ After the run:
 - Drag the slider to any time.
 - Particles are coloured by release, and the background shows the flow speed at that time.
 - **Open output folder** shows the files.
+
+![Step 4: after the run, with the spin-up crop section](images/particles_4_run.png)
+
+**Crop the spin-up from the field.** The plot shows the domain-mean speed over the whole field,
+the settled band and the crop time (prefilled with the detected end of the spin-up). **Write
+cropped field** creates `velocity_fields/<name>_from<T>s/`, a copy that starts at that time and is
+renumbered from 0. The snapshots are hard links, so it takes no extra disk space. Use the cropped
+field for both the particle simulation (load it in step 1) and the vehicle current (point
+`tools/vtu_converter` at its `raw/Velocity2d`), so both start after the spin-up.
 
 ## 4. Method
 

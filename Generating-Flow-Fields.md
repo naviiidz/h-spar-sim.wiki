@@ -41,6 +41,8 @@ tools/flow_generator/launch.sh
 
 ### Step 1: Map
 
+![Step 1: choose the map](images/flowgen_1_map.png)
+
 Pick the Gazebo world (`sydney_regatta` or `baylands`) and an output name, for example
 `sydney_regatta_2ms`. The map comes from your local Gazebo Fuel cache (`~/.gz/fuel`) and is
 downloaded only if it is missing. The output name is used for the folders
@@ -48,6 +50,8 @@ downloaded only if it is missing. The output name is used for the folders
 a previous setup and jumps to the boundaries.
 
 ### Step 2: Draw region
+
+![Drawing the region outline point by point](images/flowgen_draw.gif)
 
 Click points along the outline of the water region; click the first point again (or press
 **Close polygon**) to finish. Right-click removes the last point. Use the toolbar under the map to
@@ -58,6 +62,8 @@ outline used in the paper is `meshes/sydney_regatta/water_polygon.geo`.
 
 ### Step 3: Boundaries
 
+![Step 3: boundary conditions, edge 10 selected](images/flowgen_3_boundaries.png)
+
 Every edge starts as shore (no flow through it). Select edges on the map or in the list (Shift
 for several), choose a type under **Set selected edges to**, enter the value and press
 **Apply**:
@@ -66,13 +72,22 @@ for several), choose a type under **Set selected edges to**, enter the value and
 |---|---|---|
 | Shore / wall | – | no flow through the edge |
 | Inflow | speed (m/s) | water enters at this speed |
+| Inflow, waves pass out | speed (m/s) | water enters at this speed, and the water level is held at 0, so waves from inside leave through the edge |
 | Outflow | speed (m/s) | water leaves at this speed |
 | Open water level | elevation (m) | water level held fixed; water may enter or leave |
 
 Use at least one inflow and one open edge (usually the outlet with level 0). Without an open edge
 the water level drifts unless inflow and outflow balance exactly.
 
+**Region cut out of a larger water body:** use *Inflow, waves pass out* for the inflow edge. With a
+plain *Inflow* edge and an open edge at the other end, both ends reflect long waves: the start-up
+excites a standing wave in the water level (period about 4L/√(gh), e.g. 214 s for a 530 m region at
+10 m depth) that never dies out, so the flow keeps pulsing and never settles. With *Inflow, waves pass
+out* the same region settles within a few hundred seconds and still receives the set inflow speed.
+
 ### Step 4: Depth & settings
+
+![Step 4: depth and simulation settings](images/flowgen_4_settings.png)
 
 | Setting | Default | Notes |
 |---|---|---|
@@ -84,15 +99,20 @@ the water level drifts unless inflow and outflow balance exactly.
 | Boundary ramp-up (s) | 300 | inflow and levels ramp from 0 over this time |
 | Viscosity (m²/s) | 1 | |
 | Manning bed friction | 0 (off) | |
+| Inflow speed variation | 0 (steady) | inflow and outflow speeds vary as 1 + a·sin(2πt/P); e.g. 0.2 for ±20 % |
+| Variation period (s) | 600 | P above; keep it well away from the region's standing-wave period |
 
 The panel shows an estimate of the run time. For orientation: Sydney Regatta with about 3600
 triangles takes roughly 2.3 h for 1 h of simulated time on one core. The first run of a new setup
 also spends about 10 minutes compiling solver kernels.
 
 The flow starts from rest. The first part of the field (at least the ramp-up) is the spin-up
-and should not be used for experiments; the particle simulator detects it and skips it.
+and should not be used for experiments; the particle simulator detects it, skips it, and can write
+a copy of the field without it (see [[Generating Particle Trajectories]], step 4).
 
 ### Step 5: Mesh & run
+
+![Step 5: the mesh shown on the map before the run](images/flowgen_5_mesh.png)
 
 1. Press **1. Build mesh (gmsh)** and check the triangles on the map.
 2. Press **2. Run flow simulation (Firedrake)**. The solver log and progress are shown live;

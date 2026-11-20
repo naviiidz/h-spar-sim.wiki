@@ -8,6 +8,10 @@ Lagrangian particle transport. The two tools below prepare the inputs:
 | [[Generating Flow Fields]] | Time-varying velocity field of a water region in a Gazebo world | `tools/flow_generator` |
 | [[Generating Particle Trajectories]] | Particle trajectories released from chosen boundary edges of a velocity field | `tools/particle_simulator` |
 
+![Particles released from the inflow edge of the Sydney Regatta field](images/particles_run.gif)
+
+*Particles released from the inflow edge of a Sydney Regatta field, played back in the particle simulator.*
+
 Typical order:
 
 1. Generate a flow field for the region the vehicle operates in.
